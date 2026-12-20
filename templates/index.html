@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Parking desk · Parkwise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="app-page">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand brand-dark" href="/">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4h6a5 5 0 0 1 0 10H7m0-5h6a1 1 0 0 0 0-2h-2"/></svg></span>
+        <span>parkwise<span class="brand-period">.</span></span>
+      </a>
+      <div class="sidebar-caption">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-link" data-view="spaces"><span class="nav-icon">▦</span>Parking spaces</button>
+        <button class="nav-link" data-view="entries"><span class="nav-icon">↙</span>Vehicle entries</button>
+        <button class="nav-link" data-view="bookings"><span class="nav-icon">▣</span>Advance bookings</button>
+        <button class="nav-link" data-view="search"><span class="nav-icon">⌕</span>Vehicle search</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-demo"><span class="demo-dot"></span><span><strong>Smart arrival</strong><br>Video scan & live camera</span></div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-slash">/</span><strong id="current-page">Overview</strong></div>
+        <div class="topbar-right"><span class="live-pill"><span class="pulse-dot"></span> PARKING LIVE</span><span class="topbar-date" id="today-label"></span></div>
+      </header>
+      <div class="content-area">
+        <section class="view-panel active" id="view-overview">
+          <div class="page-heading heading-row"><div><span class="eyebrow">YOUR PARKING, AT A GLANCE</span><h1>Your parking overview <span class="heading-wave">✳</span></h1><p>Here’s what’s happening at your parking facility.</p></div><button class="button button-primary" data-action="new-entry"><span>＋</span> New vehicle entry</button></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Available spaces</span><span class="stat-icon mint">▦</span></div><div class="stat-value" id="stat-available">—</div><div class="stat-note"><span class="status-dot available-dot"></span> Ready for arrivals</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Currently occupied</span><span class="stat-icon amber">◉</span></div><div class="stat-value" id="stat-occupied">—</div><div class="stat-note">Across all vehicle zones</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Reserved spaces</span><span class="stat-icon lavender">▣</span></div><div class="stat-value" id="stat-reserved">—</div><div class="stat-note">Includes unpaid bookings</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Total capacity</span><span class="stat-icon pale">⌖</span></div><div class="stat-value" id="stat-total">—</div><div class="stat-note">Bike, car & bus spaces</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel map-panel">
+              <div class="panel-heading"><div><span class="eyebrow">LIVE FACILITY</span><h2>Space overview</h2></div><button class="text-button" data-navigate="spaces">View all spaces <span>→</span></button></div>
+              <div id="mini-spaces" class="mini-spaces"></div>
+              <div class="legend"><span><i class="legend-dot green"></i>Available</span><span><i class="legend-dot gold"></i>Occupied</span><span><i class="legend-dot lilac"></i>Reserved</span></div>
+            </section>
+            <section class="panel quick-panel">
+              <div class="panel-heading"><div><span class="eyebrow">GET STARTED</span><h2>Quick actions</h2></div></div>
+              <button class="quick-action" data-action="new-entry"><span class="quick-icon quick-green">↙</span><span><strong>Record an arrival</strong><small>Assign a spot & start parking time</small></span><b>→</b></button>
+              <button class="quick-action" data-navigate="bookings"><span class="quick-icon quick-purple">▣</span><span><strong>Reserve a space</strong><small>Book ahead and generate a ticket</small></span><b>→</b></button>
+              <button class="quick-action" data-navigate="search"><span class="quick-icon quick-amber">⌕</span><span><strong>Find a vehicle</strong><small>Search arrivals by number plate</small></span><b>→</b></button>
+            </section>
+          </div>
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><span class="eyebrow">RIGHT NOW</span><h2>Active parking</h2></div><button class="text-button" data-navigate="entries">All entries <span>→</span></button></div>
+            <div id="overview-entries"></div>
+          </section>
+        </section>
+        <section class="view-panel" id="view-spaces">
+          <div class="page-heading"><span class="eyebrow">LIVE AVAILABILITY</span><h1>Parking spaces</h1><p>Every space, organized by vehicle type and live status.</p></div>
+          <div class="filter-row"><div id="space-filters" class="filter-pills"></div><div class="legend"><span><i class="legend-dot green"></i>Available</span><span><i class="legend-dot gold"></i>Occupied</span><span><i class="legend-dot lilac"></i>Reserved</span></div></div>
+          <div id="spaces-grid" class="spaces-grid"></div>
+          <div class="direction-note"><span class="direction-note-icon">↗</span><div><strong>Smart directions</strong><span>Each arrival is automatically guided to the nearest available space in its vehicle zone.</span></div></div>
+        </section>
+        <section class="view-panel" id="view-entries">
+          <div class="page-heading heading-row"><div><span class="eyebrow">ARRIVALS & DEPARTURES</span><h1>Vehicle entries</h1><p>Record arrivals, track parking time, and collect checkout payments.</p></div><button class="button button-primary" id="entry-form-toggle">＋ Record arrival</button></div>
+          <section class="panel scan-panel">
+            <div class="panel-heading"><div><span class="eyebrow">AUTOMATIC ARRIVAL</span><h2>Recognize & route a vehicle</h2></div><span class="sim-badge">VIDEO + LIVE CAMERA</span></div>
+            <p class="scan-description">Upload an entrance clip or scan with a live camera. The system reads the vehicle class and plate, then routes a paid reservation to its reserved bay or assigns the next available space.</p>
+            <div class="scan-actions">
+              <label class="button button-primary upload-button" for="arrival-video-input">↑ Upload entrance video<input id="arrival-video-input" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/webm,video/x-matroska" hidden></label>
+              <button class="button button-outline" id="camera-start-button" type="button">◎ Start live camera</button>
+              <button class="button button-outline" id="camera-stop-button" type="button" hidden>Stop camera</button>
+            </div>
+            <video id="arrival-camera-preview" class="camera-preview" autoplay muted playsinline hidden></video>
+            <canvas id="arrival-camera-canvas" hidden></canvas>
+            <p id="arrival-scan-status" class="form-hint" role="status">Pretrained vehicle and plate models are configured locally. Camera permission requires localhost or HTTPS.</p>
+            <div id="arrival-scan-result" class="scan-result" role="status" hidden></div>
+          </section>
+          <section class="panel form-panel" id="entry-form-panel" hidden>
+            <div class="panel-heading"><div><span class="eyebrow">MANUAL ARRIVAL</span><h2>Vehicle check-in</h2></div></div>
+            <form id="entry-form" class="inline-form">
+              <label>Vehicle type<select name="vehicle_type" required><option value="car">Car</option><option value="bike">Bike</option><option value="bus">Bus</option></select></label>
+              <label>Number plate<input name="plate" placeholder="e.g. KA01AB1234" maxlength="12" required></label>
+              <button class="button button-primary" type="submit">Assign space <span>→</span></button>
+            </form>
+            <p class="form-hint" id="entry-recommendation">Select a vehicle type to see its recommended zone and route.</p>
+          </section>
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><span class="eyebrow">IN THE FACILITY</span><h2>Currently parked</h2></div><span id="active-entry-count" class="count-pill">0 vehicles</span></div>
+            <div id="entries-list"></div>
+          </section>
+          <section class="panel activity-panel history-panel">
+            <div class="panel-heading"><div><span class="eyebrow">COMPLETED</span><h2>Recent checkouts</h2></div></div>
+            <div id="history-list"></div>
+          </section>
+        </section>
+        <section class="view-panel" id="view-bookings">
+          <div class="page-heading"><span class="eyebrow">PLAN YOUR ARRIVAL</span><h1>Advance bookings</h1><p>Reserve a dedicated space ahead of time. A demo ticket is generated after payment.</p></div>
+          <section class="panel form-panel">
+            <div class="panel-heading"><div><span class="eyebrow">RESERVE A SPACE</span><h2>New booking</h2></div><span class="sim-badge">DEMO PAYMENT</span></div>
+            <form id="booking-form" class="booking-form">
+              <label>Vehicle type<select name="vehicle_type" required><option value="car">Car</option><option value="bike">Bike</option><option value="bus">Bus</option></select></label>
+              <label>Number plate<input name="plate" placeholder="e.g. KA01AB1234" maxlength="12" required></label>
+              <label>Arrival date & time<input name="starts_at" type="datetime-local" required></label>
+              <label>Duration<select name="hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label>
+              <div class="booking-estimate"><span>Estimated parking fee</span><strong id="booking-estimate">₹40</strong></div>
+              <button class="button button-primary" type="submit">Reserve & continue <span>→</span></button>
+            </form>
+            <p class="form-hint">Rates per hour: bike ₹20 · car ₹40 · bus ₹80. Payment is simulated in this demo.</p>
+          </section>
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><span class="eyebrow">YOUR UPCOMING VISITS</span><h2>Bookings & tickets</h2></div><span id="booking-count" class="count-pill">0 bookings</span></div>
+            <div id="bookings-list"></div>
+          </section>
+        </section>
+        <section class="view-panel" id="view-search">
+          <div class="page-heading"><span class="eyebrow">FIND A VEHICLE</span><h1>Vehicle search</h1><p>Look up arrivals and reservations using a vehicle number plate.</p></div>
+          <section class="panel search-panel">
+            <form id="search-form" class="search-form"><span class="search-icon">⌕</span><input name="plate" placeholder="Enter a number plate, e.g. KA01AB1234" required><button class="button button-primary" type="submit">Search</button></form>
+            <div id="search-results" class="search-results"><div class="search-empty"><span class="empty-icon">⌕</span><strong>Search for a vehicle</strong><span>Enter a plate number to view its parking history and bookings.</span></div></div>
+          </section>
+        </section>
+        <footer class="app-footer"><span>Parkwise · Smart parking management</span><span>Camera recognition requires configured model files · Payments simulated</span></footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div class="modal-backdrop" id="ticket-modal" hidden>
+    <section class="ticket-card" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
+      <button class="icon-button modal-close" id="ticket-close" aria-label="Close ticket">×</button>
+      <div class="ticket-success">✓</div><span class="eyebrow">PARKWISE · DEMO TICKET</span><h2 id="ticket-title">You’re all set.</h2><p class="ticket-subtitle">Keep this ticket for your records.</p>
+      <div class="ticket-code" id="ticket-code"></div><div class="ticket-details" id="ticket-details"></div>
+      <button class="button button-primary button-full" id="ticket-done">Done</button>
+      <p class="ticket-footnote">Payment in this prototype is simulated. No real charge was made.</p>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
